@@ -55,10 +55,10 @@ func main() {
 	input := Initialize()
 	output := &smartpool.StdOut{}
 	ethereumWorkPool := &ethereum.WorkPool{}
-	gethRPC, _ := ethereum.NewGethRPC(
+	gethRPC, _ := geth.NewGethRPC(
 		input.RPCEndpoint(), input.ContractAddress(), input.ExtraData(),
 	)
-	client, err := gethRPC.Client()
+	client, err := gethRPC.ClientVersion()
 	if err != nil {
 		fmt.Printf("Node RPC server is unavailable.\n")
 		fmt.Printf("Make sure you have Geth or Parity installed. If you do, you can:\nRun Geth by following command (Note: --etherbase and --extradata params are required.):\n")
@@ -84,6 +84,7 @@ func main() {
 		)
 		gethContractClient, err = geth.NewGethContractClient(
 			common.HexToAddress(input.ContractAddress()), gethRPC,
+			common.HexToAddress(input.MinerAddress()),
 			input.RPCEndpoint(), input.KeystorePath(), passphrase,
 		)
 		if gethContractClient != nil {
@@ -96,6 +97,7 @@ func main() {
 	ethminer.SmartPool = protocol.NewSmartPool(
 		ethereumWorkPool, ethereumNetworkClient,
 		ethereumClaimRepo, output, ethereumContract,
+		common.HexToAddress(input.MinerAddress()),
 		input.SubmitInterval(), input.ShareThreshold(),
 	)
 	server := ethminer.NewRPCServer(
